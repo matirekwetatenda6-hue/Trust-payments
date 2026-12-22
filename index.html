@@ -1,0 +1,62 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="/manifest.json"><link rel="apple-touch-icon" href="/icon.png"><title>Trust Payments: send money to India</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light;--bg:#f3f8f5;--card:#fff;--ink:#0d1b16;--mute:#52665d;--g:#0b6b45;--line:#cfe3d9}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#08130f;--card:#10201a;--ink:#eef7f2;--mute:#9db8ab;--g:#3fc58a;--line:#244437}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#08130f;--card:#10201a;--ink:#eef7f2;--mute:#9db8ab;--g:#3fc58a;--line:#244437}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Poppins,system-ui,sans-serif}
+main{max-width:460px;margin:auto;padding:16px}
+.logo{background:#fff;border-radius:16px;text-align:center;padding:8px}.logo img{max-width:220px;width:100%}
+h1{font-size:1.6rem;line-height:1.25;text-align:center;margin:20px 0}
+h1 span{display:block;background:#0b6b45;color:#fff;border-radius:12px;padding:6px;font-size:1.3rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin-bottom:14px}
+label{display:block;font-weight:600;margin-bottom:6px}
+input{width:100%;font:600 1.5rem Poppins,system-ui;padding:10px 14px;border:2px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink)}
+input:focus,button:focus-visible{outline:3px solid var(--g);outline-offset:2px}
+.row{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);color:var(--mute)}.row b{color:var(--ink)}
+.get{text-align:center;padding-top:14px}.get strong{display:block;font-size:2.4rem;font-weight:800;color:var(--g);overflow-wrap:anywhere}
+button{width:100%;font:600 1rem Poppins,system-ui;padding:14px;border:0;border-radius:40px;background:#0b6b45;color:#fff;margin-top:12px;cursor:pointer}
+p{color:var(--mute);margin:8px 0 0;text-align:center}.wa{display:block;text-align:center;padding:14px;border-radius:40px;background:#25d366;color:#06260f;font-weight:600;text-decoration:none;margin-top:12px}
+[hidden]{display:none}
+</style></head><body><main>
+<div class="logo"><img alt="Trust Payments" src="/logo.png"></div>
+<h1>Send money from<span>Zimbabwe or South Africa</span>to India</h1>
+<section class="card">
+<label for="amt">You send (US dollars)</label>
+<input id="amt" type="number" inputmode="decimal" min="0" step="0.01" value="100">
+<div class="row">Fee (6%)<b id="fee">–</b></div>
+<div class="row">Amount converted<b id="net">–</b></div>
+<div class="row">Rate for $1<b id="rate">Loading…</b></div>
+<div class="get">Recipient gets<strong id="inr">–</strong></div>
+<button id="copy" disabled>Copy quote</button>
+<a class="wa" id="wa" target="_blank" rel="noopener">Send via WhatsApp</a>
+<p id="msg" role="status"></p>
+</section>
+<p>Fast, secure and reliable.</p>
+</main><script>
+const $=id=>document.getElementById(id);
+let rate=null,quote="";
+const usd=n=>"$"+n.toFixed(2);
+function calc(){
+ const a=parseFloat($("amt").value),ok=a>0;
+ const fee=ok?Math.round(a*6)/100:0,net=ok?Math.round((a-fee)*100)/100:0;
+ $("fee").textContent=ok?usd(fee):"–";
+ $("net").textContent=ok?usd(net):"–";
+ const inr=ok&&rate?"₹"+(net*rate).toLocaleString("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2}):"–";
+ $("inr").textContent=inr;
+ quote=`Trust Payments quote: send ${usd(a||0)}, fee ${usd(fee)}, rate ₹${rate} per $1, recipient gets ${inr}`;
+ $("copy").disabled=!(ok&&rate);
+ $("wa").href="https://wa.me/263780677692?text="+encodeURIComponent(ok&&rate?"Hello, I want to send money to India. "+quote:"Hello, I want to send money to India.");
+}
+function off(){rate=null;$("rate").textContent="Unavailable";$("msg").textContent="We can’t load today’s rate. Please contact Trust Payments.";calc()}
+$("amt").oninput=calc;
+$("copy").onclick=async()=>{try{await navigator.clipboard.writeText(quote);$("msg").textContent="Quote copied."}catch(e){$("msg").textContent=quote}};
+calc();
+async function load(){
+ try{const r=await fetch("/api/rate",{cache:"no-store"});const v=Number((await r.json()).rate);if(!r.ok||!(v>0))throw 0;
+ rate=v;$("rate").textContent="₹"+v;$("msg").textContent="";calc()}catch(e){off()}
+}
+load();setInterval(load,60000);
+</script></body></html>
