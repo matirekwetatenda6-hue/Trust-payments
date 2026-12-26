@@ -2,7 +2,7 @@ const http=require('http'),fs=require('fs'),path=require('path'),crypto=require(
 const PASS=process.env.ADMIN_PASSWORD||'';
 if(PASS.length<10){console.error('Set ADMIN_PASSWORD (10+ characters)');process.exit(1)}
 const DB=path.join(process.env.DATA_DIR||__dirname,'rate.json');
-const getRate=()=>{try{return JSON.parse(fs.readFileSync(DB)).rate}catch(e){if(e.code==='ENOENT')return Number(process.env.RATE)||96.5;throw e}};
+const getRate=()=>{try{return JSON.parse(fs.readFileSync(DB)).rate}catch(e){if(e.code==='ENOENT')return Number(process.env.RATE)||95;throw e}};
 const hash=s=>crypto.createHash('sha256').update(String(s)).digest();
 const files={'/':['index.html','text/html; charset=utf-8'],'/admin':['admin.html','text/html; charset=utf-8'],
 '/logo.png':['logo.png','image/png'],'/icon.png':['icon.png','image/png'],'/manifest.json':['manifest.json','application/manifest+json']};
